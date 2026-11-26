@@ -4,6 +4,14 @@
   const { S, html, raw, mount, $, $$, esc, api } = App;
   const tokens = (text) => Array.from(new Set(String(text).split(/[\s,]+/).map((x) => x.trim()).filter(Boolean)));
 
+  /* ready-made demos shown on the dashboard (each loads an example machine, then opens a page) */
+  const DEMOS = [
+    { id: 'mealy-seq101', icon: '▶', label: 'Mealy 101 detector', sub: 'Step-by-step run, timing diagram, compared with its Moore version', route: 'simulate', params: { input: '1010101', compare: '1' } },
+    { id: 'moore-traffic-light', icon: '🚦', label: 'Moore traffic light', sub: 'RED → GREEN → YELLOW with an emergency input', route: 'simulate', params: { input: 't t t e t' } },
+    { id: 'mealy-redundant', icon: '⇲', label: 'Minimise a machine', sub: '5 states shrink to 3 (unreachable and equivalent states)', route: 'minimize' },
+    { id: 'mealy-seq101', icon: '≡', label: 'Equivalence checker', sub: '101 detector vs parity checker: shortest counterexample', route: 'equivalence', params: { bex: 'mealy-parity' } },
+  ];
+
   /* =============================================================== DASHBOARD */
   App.route({
     id: 'dashboard', title: 'Dashboard', icon: '▦', group: 'Overview', label: 'Dashboard',
@@ -17,6 +25,8 @@
         mount(root, html`
           ${App.pageHead('Dashboard', 'Live overview of the machine you are working on, plus one-click access to every tool.',
             html`<button class="btn primary" data-go="simulate">▶ Simulate</button><button class="btn" data-go="editor">✎ Edit diagram</button>`)}
+          <div class="card" style="margin-bottom:16px;border-color:var(--accent)"><h3><span>★ Quick demos</span><small>one click loads a ready-made machine and opens the right page</small></h3>
+            <div class="grid g4">${DEMOS.map((d, i) => html`<button class="btn demo-btn" data-demo="${i}" style="flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;white-space:normal;text-align:left"><b>${d.icon} ${d.label}</b><span class="muted small" style="font-weight:500">${d.sub}</span></button>`)}</div></div>
           <div class="kpis">
             ${kpi(M.states.length, 'States', st ? `${st.sccs} strongly-connected comp.` : '…', 'var(--accent)')}
             ${kpi(M.transitions.length, 'Transitions', `of ${M.states.length * M.input_alphabet.length} possible`, 'var(--accent-2)')}
@@ -48,6 +58,10 @@
             ['logic', '⚡', 'Digital-logic view', 'State assignment and minimised next-state / output equations.'],
           ].map(([id, ic, t, d]) => html`<a class="card ex-card" href="#/${id}" style="text-decoration:none;color:inherit"><b>${ic} ${t}</b><small>${d}</small></a>`)}</div>`);
         $$('[data-go]', root).forEach((b) => (b.onclick = () => App.go(b.dataset.go)));
+        $$('[data-demo]', root).forEach((b) => (b.onclick = async () => {
+          const d = DEMOS[+b.dataset.demo];
+          try { await App.loadExample(d.id, { quiet: true }); App.toast('Loaded: ' + d.label, 'ok'); App.go(d.route, d.params); } catch (e) { App.fail(e); }
+        }));
         const grid = $('#exGrid', root);
         mount(grid, html`${S.examples.map((e) => html`<div class="card ex-card" data-ex="${e.id}" tabindex="0" role="button"><b>${e.name}</b><div class="row">${App.kindBadge(e.kind)}<small>${App.plural(e.states, 'state')} · ${App.plural(e.transitions, 'transition')}</small></div></div>`)}`);
         $$('[data-ex]', grid).forEach((c) => { const go = async () => { await App.loadExample(c.dataset.ex); }; c.onclick = go; c.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
