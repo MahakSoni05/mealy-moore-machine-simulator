@@ -57,7 +57,7 @@ runs on macOS, Linux and Windows 10/11. Internet is needed only to install Flask
 1. Open a terminal in the project folder: `cd MealyMoore_Simulator_Milestone2`
 2. Create a virtual environment: `python3 -m venv .venv`
 3. Activate it: `source .venv/bin/activate` (Windows: `.venv\Scripts\activate`)
-4. Install dependencies: `pip install -r requirements-dev.txt`
+4. Install dependencies: `pip install -r requirements.txt`
    (runtime only: `pip install -r SourceCode/requirements.txt`)
 
 ## How to run
@@ -119,7 +119,7 @@ print(check_equivalence(m, mealy_to_moore(m))["equivalent"])  # True
 ```text
 MealyMoore_Simulator_Milestone2/
 ├── README.md · HOW_TO_RUN.txt · AI_RUN_GUIDE.txt · LICENSE · THIRD_PARTY_NOTICES.md
-├── requirements-dev.txt            development / report-building dependencies
+├── requirements.txt            all dependencies (runtime + tests + report tools)
 ├── SourceCode/                     ← deployable project (Vercel "Root Directory")
 │   ├── run.py                      local server (entry point)
 │   ├── vercel.json · requirements.txt · .python-version

@@ -22,7 +22,7 @@ A) RUN IT ON YOUR COMPUTER (about 2 minutes)
                            .venv\Scripts\activate
 
   3. Install the dependencies:
-         pip install -r requirements-dev.txt
+         pip install -r requirements.txt
      (the running app itself only needs:  pip install -r SourceCode/requirements.txt)
 
   4. Start the app:

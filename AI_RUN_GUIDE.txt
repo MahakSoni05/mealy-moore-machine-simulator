@@ -16,7 +16,7 @@ Course: CSET302, Bennett University. Everything the UI shows is computed by the 
 ## 3. Setup (copy-paste)
   python3 -m venv .venv
   source .venv/bin/activate                  # Windows: .venv\Scripts\activate
-  pip install -r requirements-dev.txt        # runtime only: pip install -r SourceCode/requirements.txt
+  pip install -r requirements.txt        # runtime only: pip install -r SourceCode/requirements.txt (same Flask pin)
 
 ## 4. Run
   python SourceCode/run.py                   # serves UI + API on http://127.0.0.1:8000

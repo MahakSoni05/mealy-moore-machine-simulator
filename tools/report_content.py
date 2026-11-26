@@ -468,7 +468,7 @@ def build(bench):
          {"span": True, "widths": [0.45, 0.55], "small": True}))
     add(("h2", "D. Quick User Manual"))
     add(("ol", [
-        "Install and start: pip install -r requirements-dev.txt, then python SourceCode/run.py and open http://127.0.0.1:8000.",
+        "Install and start: pip install -r requirements.txt, then python SourceCode/run.py and open http://127.0.0.1:8000.",
         "Load an example from the top bar or draw a machine in the Diagram Editor (double-click for a state, Transition tool to connect).",
         "Open Simulate & Debug, enter an input and use Step, Back, Play; tick the compare box to see the converted machine.",
         "Use Convert, Minimise and Equivalence & Compare; each shows a verified verdict.",
