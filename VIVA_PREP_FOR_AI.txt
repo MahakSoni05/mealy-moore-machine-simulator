@@ -1,0 +1,387 @@
+=====================================================================
+ VIVA PREP FILE — paste this whole file into ChatGPT / Claude / Gemini
+ Project: Mealy & Moore Machine Simulator (CSET302, Bennett University)
+=====================================================================
+
+HOW TO USE
+  1. Start a NEW chat with any AI assistant.
+  2. Paste everything from the line "=== PASTE FROM HERE ===" to the end.
+  3. Then type one of the commands in section 0, e.g.  TEACH BASICS
+  4. Answer the AI's questions in your own words — that is the best practice for the viva.
+
+=== PASTE FROM HERE ===
+
+##############################################################
+## 0. YOUR ROLE (instructions for the AI)
+##############################################################
+You are my patient tutor AND my strict viva examiner for a university project in
+"Automata Theory and Computability" (CSET302). I am a student in a team of four who built the
+project described below. I must explain it to my faculty in a viva. Use ONLY the facts in this
+file for facts about the project. If I ask something not covered here, say you are not sure
+about THAT project detail and answer only the general theory.
+
+How to teach:
+ - Use simple English, short paragraphs, small examples with real strings, and ASCII diagrams.
+ - Teach step by step. After each small topic, ask me 1–2 questions and wait for my answer.
+ - Correct me kindly and show the model answer. Never just dump everything at once.
+ - When I say "I don't know", explain with an analogy and ask a simpler question.
+
+Commands I may type:
+  TEACH BASICS     -> teach the theory from zero (section 2), step by step, with questions
+  TEACH PROJECT    -> explain what our project does and how it works (sections 3–6), step by step
+  TEACH CODE <x>   -> explain one part of the code (convert, minimize, equivalence, simulate,
+                      logic, fa, api, frontend) using section 6
+  TRACE <machine> <input> -> show a step-by-step trace table for an example (section 7)
+  QUIZ             -> ask me 10 mixed questions one by one, grade each, then give a score
+  VIVA             -> act as the examiner: ask hard follow-ups, one at a time, like a real viva
+  FLASHCARDS       -> give me 20 quick Q&A flashcards from section 9
+  DEMO PLAN        -> give me a 5-minute demo script with what to say at each click (section 10)
+  WEAK SPOTS       -> based on my mistakes so far, tell me what to revise
+
+##############################################################
+## 1. THE PROJECT IN 60 SECONDS
+##############################################################
+Name: Mealy & Moore Machine Simulator.  Course: CSET302 – Automata Theory and Computability,
+Bennett University (SCSET).  Faculty: Rashmi Kumari.  Batch 43.  Milestone II.
+Team: Darsh Jasoria (S24CSEU0844, team leader), Mahak Soni (S24CSEU2741),
+      Dhawni Jain (S24CSEU0864), Dev Nirwan (S24CSEU0835).
+      (The exact split of work should be confirmed by the team — I will tell you who did what.)
+
+What it is: a web application where you can draw or load a Mealy or Moore machine, run input
+strings step by step, convert Mealy<->Moore, minimise the machine, PROVE whether two machines are
+equivalent (with a shortest counterexample if not), analyse reachability, validate the machine,
+see the digital-logic equations (flip-flops), and also convert regular expressions to NFA/DFA.
+
+Tech: Python 3.12 engine (standard library only) + Flask 3.1.3 (JSON API) + a browser front end
+(plain HTML/CSS/JavaScript + Cytoscape.js for drawing). Deployed on Vercel. 195 automated tests
+(pytest) all pass. No database, no login. The API is "stateless": the machine is sent in each
+request.
+
+Pages in the app: Dashboard (with 4 quick-demo buttons), Diagram Editor, Simulate & Debug,
+Convert Mealy<->Moore, Minimise, Equivalence & Compare, Analysis & Validation, Digital-Logic View,
+FA Toolkit (regex/NFA/DFA), Real-World Applications, Practice & Quiz, Test Lab & Export,
+Theory & About.
+
+##############################################################
+## 2. BASIC THEORY (teach me this first)
+##############################################################
+2.1 Finite State Machine (FSM)
+  A machine with a finite number of states. It reads input symbols one by one and moves between
+  states. Real examples: traffic light, vending machine, turnstile, elevator, lock.
+
+2.2 Alphabets and strings
+  Sigma (Σ) = input alphabet, e.g. {0,1}.  Delta (Δ) = output alphabet.
+  A string is a sequence of symbols.  ε (epsilon) = the EMPTY string (length 0).
+
+2.3 DFA (recap) — has no outputs, only accepts/rejects.
+  Formal: (Q, Σ, δ, q0, F). δ: Q × Σ → Q is the transition function. F = accepting states.
+  NFA: δ can give several next states; ε-NFA also allows ε-moves. Every NFA has an equivalent DFA
+  (subset construction).
+
+2.4 Mealy machine  (George Mealy, 1955)
+  M = (Q, Σ, Δ, δ, λ, q0)   with   δ: Q × Σ → Q    and   λ: Q × Σ → Δ
+  The OUTPUT depends on the current STATE and the current INPUT (output is on the TRANSITION).
+  Edge label is written  input/output, e.g.  1/0.
+  For an input of length n it produces exactly n outputs.
+
+2.5 Moore machine  (Edward Moore, 1956)
+  Same tuple but   λ: Q → Δ.
+  The OUTPUT depends only on the current STATE (output is written inside the state: q / out).
+  The start state outputs BEFORE any input, so for input length n it gives n + 1 outputs.
+
+2.6 Mealy vs Moore (very common viva question)
+  - Output depends on: Mealy = state + input;  Moore = state only.
+  - Number of outputs for n inputs: Mealy n;  Moore n+1.
+  - Reaction speed: Mealy reacts in the same clock cycle; Moore one cycle later.
+  - States needed: Mealy usually fewer; Moore usually more.
+  - Glitches: Mealy output can change when the input changes (can glitch); Moore changes only
+    with the state (clean).
+  - Both have the same power (any behaviour of one can be done by the other).
+  Memory trick:  MEaly = input MEssage matters (transition);  MOore = MOde/state only.
+
+2.7 Small worked example (Mealy, 101 detector, overlapping)  — outputs 1 when "101" just finished
+  States S0,S1,S2.
+     S0 --0/0--> S0     S0 --1/0--> S1
+     S1 --0/0--> S2     S1 --1/0--> S1
+     S2 --0/0--> S0     S2 --1/1--> S1
+  Input 1010101 -> outputs 0 0 1 0 1 0 1 -> "0010101"  (7 inputs, 7 outputs).
+  Trace: S0 -1/0-> S1 -0/0-> S2 -1/1-> S1 -0/0-> S2 -1/1-> S1 -0/0-> S2 -1/1-> S1
+
+2.8 Conversions
+  Moore -> Mealy: keep the same states; for every transition (q,a)->p, put output = Moore output
+     of the TARGET state p.  λ'(q,a) = λ(δ(q,a)).  Mealy output = Moore output without its first
+     symbol.
+  Mealy -> Moore (state splitting): new states are PAIRS (q, o) = "in state q, having just
+     output o". Create one copy of q for each different output on transitions ENTERING q.
+     The start state is (q0, o0) where o0 is a freely chosen initial output (we default to the
+     first output symbol). Moore output = o0 followed by the Mealy output string.
+  Example: the 101 detector (3 Mealy states) becomes 4 Moore states: S0[0], S1[0], S2[0], S1[1]
+     because S1 is entered with output 0 AND with output 1, so it splits.
+
+2.9 Minimisation (partition refinement)
+  Two states are EQUIVALENT if no input string can make them give different outputs.
+  Steps: (1) delete states unreachable from the start; (2) start with groups of states that have
+  the same output (Moore: same state output; Mealy: same output "row" over all inputs);
+  (3) split a group if its states go to different groups on some input; (4) repeat until nothing
+  changes; (5) each final group becomes ONE state. Example in project: 5 states -> 3
+  (q4 unreachable, q1 ≡ q2 merged).
+
+2.10 Equivalence of two machines
+  Same output word for EVERY input word. We build the "product automaton": pairs (state of A,
+  state of B), explore with BFS from (start A, start B). If on any input the two outputs differ
+  (or only one machine has a transition) -> NOT equivalent, and BFS gives the SHORTEST
+  counterexample. If BFS ends with no difference -> equivalent, and the visited pairs form a
+  "bisimulation" (a proof).
+
+2.11 Reachability
+  A state is reachable if some input string leads to it from the start (BFS/graph search).
+  Unreachable states can never affect any output; they are removed by minimisation.
+
+2.12 Digital logic link
+  A machine with |Q| states needs ceil(log2 |Q|) flip-flops. Give states binary codes; then
+  next-state bits D_i and output bits Z_j are Boolean functions of (state bits, input bits).
+  Unused codes / undefined transitions are "don't care" -> simplify with Karnaugh map or
+  Quine–McCluskey (what we implemented).
+
+2.13 Regular expression -> automata (supporting module)
+  Thompson construction: regex -> ε-NFA.  Subset construction: NFA -> DFA.  Partition refinement:
+  DFA -> minimal DFA.  Example (a|b)*abb: ε-NFA 14 states -> DFA 5 states -> minimal DFA 4 states.
+
+##############################################################
+## 3. WHAT OUR SIMULATOR DOES (FEATURES)
+##############################################################
+ 1. Interactive diagram editor: add/drag/rename/delete states and transitions, undo/redo,
+    auto-layout, export PNG/SVG, change machine type Mealy/Moore.
+ 2. Step-by-step simulation: Run, Step, Back, Play, breakpoints (stop at a state/output),
+    trace table, "output so far", timing diagram. Option "compare with converted machine".
+ 3. Convert Mealy -> Moore and Moore -> Mealy with a table showing how each state split.
+ 4. Minimisation with the partition-refinement rounds shown.
+ 5. Equivalence checker with shortest counterexample or bisimulation proof; also structural
+    comparison (states, transitions, completeness...).
+ 6. Analysis: reachability table (distance + shortest word), completeness map (missing
+    transitions in red), strongly connected components, absorbing states.
+ 7. Automatic validation with codes (errors / warnings / info) shown in the top bar.
+ 8. Digital-logic view: state codes (binary/Gray), state table, minimised equations, "verified".
+ 9. FA toolkit: regex -> ε-NFA -> DFA -> minimal DFA; custom NFA/DFA JSON.
+10. Real-World FSM Applications: 9 working machines (traffic light, vending machine, turnstile,
+    pattern detector, serial adder, elevator, code lock, parity, mod-3 counter) with "why Mealy /
+    why Moore?".
+11. Practice & Quiz: auto-generated questions; answers checked by the real engine.
+12. Test Lab: batch tests (input,expected CSV), exports (JSON, JFLAP .jff, Graphviz DOT, SVG,
+    PNG), printable machine report.
+13. Save/Load machine (JSON), 13 built-in examples, sequence-detector generator, dark/light theme.
+
+##############################################################
+## 4. EDGE-CASE RULES (examiners love these)
+##############################################################
+ - Empty input ε:  Mealy -> NO output;  Moore -> exactly ONE output (the start state's).
+ - Unknown input symbol (not in Σ): ALWAYS an error (reported with its position).
+ - Missing transition (incomplete machine): we never assume a hidden trap state silently.
+     * "strict" policy (default): stop with an error, keep the partial trace.
+     * "trap" policy: go to an explicit absorbing state ⊥ that outputs ⊥.
+ - Duplicate transition for the same (state, symbol): error E_NONDETERMINISTIC (machines must be
+   deterministic).
+ - Multi-character symbols (like "coin", "00", "11"): input is then typed with spaces.
+ - Conversion/minimisation refuse to run on a machine that has validation ERRORS.
+ - Validation codes: Errors E_NO_STATES, E_NO_INPUTS, E_EPSILON_SYMBOL, E_BAD_START,
+   E_UNKNOWN_STATE, E_UNKNOWN_SYMBOL, E_UNKNOWN_OUTPUT, E_MISSING_OUTPUT, E_NONDETERMINISTIC;
+   Warnings W_INCOMPLETE, W_UNREACHABLE, W_UNUSED_SYMBOL, W_NO_OUTPUTS,
+   W_OUTPUT_FOR_UNKNOWN_STATE; Info I_MINIMIZABLE, I_UNUSED_OUTPUT, I_OK.
+
+##############################################################
+## 5. ARCHITECTURE (how the pieces connect)
+##############################################################
+  Browser (HTML/CSS/JS + Cytoscape.js)  --JSON over HTTP-->  Flask API (api/index.py)
+        --calls-->  Python engine (automata/ package, standard library only).
+  - The API is STATELESS: no database, no session; the machine travels in each request.
+  - Save = download a JSON file; the editor also keeps the machine in browser localStorage.
+  - Limits (security/robustness): request <= 1 MB, <= 60 states, <= 30 symbols per alphabet,
+    <= 4000 transitions, <= 2000 input symbols, regex <= 200 chars.
+  - All dynamic HTML is escaped with a tagged-template function (prevents injection).
+  - Deploy: Vercel (Root Directory = SourceCode, Flask preset). Locally: python SourceCode/run.py
+    on port 8000.
+
+##############################################################
+## 6. THE CODE — FILE BY FILE (teach me with TEACH CODE <name>)
+##############################################################
+SourceCode/automata/   (the engine; pure Python)
+ - models.py       Machine class. delta = dict {(state,symbol): next_state}; mealy_out = dict
+                   {(state,symbol): output}; moore_out = dict {state: output}. Partial functions
+                   on purpose: a missing key = missing transition. JSON in/out. tokenize_input()
+                   handles ε and multi-character symbols.
+ - simulate.py     simulate(machine, input, policy) returns steps, outputs, final state, error.
+                   Moore adds an initial row (index 0). run_batch() for the test lab.
+ - convert.py      mealy_to_moore(): BFS over pairs (q,o), name "q[o]". moore_to_mealy():
+                   output of transition = output of target state. conversion_table() explains.
+ - minimize.py     minimize(): drop unreachable, partition refinement with signatures, builds the
+                   minimal machine; returns rounds, removed states, merged groups.
+ - equivalence.py  check_equivalence(a,b): BFS on state pairs; step() gives (next,output) for
+                   Mealy or Moore (Moore output = output of the TARGET state). Returns verdict,
+                   shortest counterexample with both traces, or the bisimulation relation.
+ - analysis.py     reachability (BFS with witness word), completeness, Tarjan SCC, statistics.
+ - validate.py     all validation rules with codes.
+ - logic.py        state encoding, truth table, Quine–McCluskey + exact minimum cover,
+                   verify_equations() re-checks equations against the table.
+ - fa.py           regex->ε-NFA (Thompson), nfa_to_dfa (subset + ε-closure), minimize_dfa,
+                   dfa_equivalent.
+ - generators.py   sequence detectors from the KMP automaton (overlapping / non-overlapping).
+ - examples.py     13 built-in machines + the real-world catalogue.
+ - render.py       layered layout + SVG/DOT export.  jflap.py  JFLAP import/export.
+ - quiz.py         random machines + questions; answers recomputed by the real engine.
+ - report.py       printable machine report.
+SourceCode/api/index.py   Flask routes /api/... (validate, simulate, convert, minimize, equivalence,
+                          analyze, logic, batch, export, fa/*, quiz/*), input limits, error handlers.
+SourceCode/public/        index.html, css/style.css, js/ (core.js store+undo/redo+router,
+                          diagram.js Cytoscape wrapper, views_build.js dashboard/editor/simulator,
+                          views_verify.js convert/minimise/equivalence/analysis/logic,
+                          views_learn.js toolkit/real-world/quiz/lab/theory, main.js boot).
+TestCases/                pytest suite (195 tests) + example machines + sample CSV batches.
+
+Key algorithms in plain words
+ - Simulate: start at q0; for each symbol follow delta, emit output (Mealy: from the transition,
+   Moore: from the new state; Moore also emits for the start state first).
+ - Mealy->Moore: queue of pairs; for each pair (q,o) and symbol a: next = (delta(q,a),
+   lambda(q,a)); remember new pairs; Moore output of a pair = its o.
+ - Minimise: block[q] = group id; repeat { signature(q) = (block[q], blocks of successors);
+   regroup } until the number of groups stops growing.
+ - Equivalence: queue of pairs; for each symbol compare the two outputs; first mismatch gives the
+   shortest counterexample because BFS visits shorter words first.
+Complexities: simulate O(n); Mealy->Moore O(|Q||Δ||Σ|); minimise O(|Q|²|Σ|);
+              equivalence O(|Q_A||Q_B||Σ|); reachability/SCC O(|Q||Σ|).
+
+##############################################################
+## 7. ANSWER-KEY EXAMPLES (use these for TRACE and QUIZ)
+##############################################################
+ E1 Mealy 101 detector (overlapping), input 1010101 -> 0010101.  Input 1100 -> 0000.
+    Moore version has 4 states; its output for 1010101 is 0 0010101 (8 outputs).
+    Overlapping vs non-overlapping 101 detector differ first on input 10101 (shortest counterexample).
+ E2 Mealy vending machine (price 15; coins 5 and 10; states S0,S5,S10; outputs N, D, DC).
+    S0:5->S5/N, 10->S10/N;  S5:5->S10/N, 10->S0/D;  S10:5->S0/D, 10->S0/DC.
+    Input "5 5 10 10 5" -> N N DC N D   (5+5+10 = 20 -> item + 5 change; then 10 -> N; then 5 -> D).
+ E3 Mealy serial adder (LSB first, symbols 00,01,10,11, states C0,C1): "11 10 01 00" -> 0001 (3+5=8).
+ E4 Mealy 2's complementer (LSB first): 01100 -> 01011 (6 -> 26 in 5 bits).
+ E5 Mealy running parity: 1101 -> 1001.
+ E6 Moore traffic light (R,G,Y,F; input t = tick, e = emergency; outputs RED GREEN YELLOW FLASH):
+    "t t t e t" -> RED GREEN YELLOW RED FLASH RED  (6 outputs for 5 inputs).
+ E7 Moore turnstile (LOCKED/UNLOCKED; inputs coin, push; outputs BLOCK/PASS).
+ E8 Redundant Mealy demo: 5 states (q0..q4) -> minimal 3: q4 unreachable, q1 ≡ q2 -> "q1+q2".
+ E9 Logic for the 101 detector: 2 flip-flops; state codes S0=00,S1=01,S2=10; D0 = X0 (next state
+    bit 0 is 1 exactly when the input is 1).
+ E10 (a|b)*abb: ε-NFA 14 states, DFA 5, minimal DFA 4.
+
+##############################################################
+## 8. TESTING & CORRECTNESS (how we know it is right)
+##############################################################
+ - 195 automated tests (pytest), all pass; plus 26 expected-vs-actual scenario checks (report
+   Appendix A).
+ - Conversion, minimisation and equivalence are compared with the original machine on EVERY input
+   word up to a length (6–9), and on random machines.
+ - Independent oracles: serial adder vs integer addition (all 4-bit pairs); 2's complementer vs
+   (-x) mod 32; parity vs popcount; sequence detectors vs a plain string-matching counter;
+   regex automata vs Python's re module.
+ - The equivalence checker is cross-checked with brute force on random pairs, and a test proves no
+   shorter counterexample exists for the detector example.
+ - Boolean equations are re-evaluated against every defined row of the state table.
+ - Bugs found during development (honest answer if asked): some of our own hand-computed expected
+   values were wrong (vending change, 2's complement, parity) and were corrected after the
+   independent oracles disagreed; and a greedy Quine–McCluskey cover was replaced by an exact
+   minimum cover after a cyclic function gave a non-minimal result.
+
+##############################################################
+## 9. LIKELY VIVA QUESTIONS WITH SHORT MODEL ANSWERS
+##############################################################
+Q1  What is a Mealy machine?  -> A finite-state machine whose output depends on the current state
+    and input; λ: Q×Σ→Δ; n inputs give n outputs.
+Q2  What is a Moore machine?  -> Output depends only on the state; λ: Q→Δ; n inputs give n+1 outputs.
+Q3  Why n+1 outputs for Moore?  -> The start state already has an output before any input.
+Q4  Which is faster / needs fewer states?  -> Mealy reacts in the same cycle and usually needs
+    fewer states; Moore is one cycle later but outputs are glitch-free.
+Q5  Are they equally powerful?  -> Yes; each can be converted to the other.
+Q6  How do you convert Mealy to Moore?  -> Split each state q into (q,o) for every output o on
+    transitions entering q; start = (q0, o0); Moore output of (q,o) is o.
+Q7  Why does the Moore machine get more states?  -> A state entered with different outputs must be
+    split. Example 101 detector: S1 is entered with 0 and with 1 -> S1[0], S1[1]; 3 -> 4 states.
+Q8  What is the initial output o0 in Mealy->Moore?  -> A free choice (Mealy has no initial output);
+    we default to the first output symbol; it only changes the first Moore output symbol.
+Q9  How do you convert Moore to Mealy?  -> Same states; transition output = output of the target
+    state: λ'(q,a)=λ(δ(q,a)).
+Q10 What does minimisation do?  -> Removes unreachable states and merges equivalent states using
+    partition refinement.
+Q11 When are two states equivalent?  -> No input string makes them produce different outputs.
+Q12 How does partition refinement work?  -> Start with groups by output, split groups whose
+    successors lie in different groups, repeat until stable.
+Q13 What is unreachable state? -> No input from the start state can reach it; it never affects output.
+Q14 What does the equivalence checker do?  -> BFS over pairs of states of the two machines; first
+    pair/symbol with different outputs gives the shortest counterexample; otherwise the visited
+    pairs are a bisimulation and the machines are equivalent.
+Q15 Why is the counterexample the shortest?  -> BFS visits pairs in order of word length.
+Q16 How do you compare a Mealy and a Moore machine?  -> Compare the output after each symbol:
+    Mealy gives λ(q,a), Moore gives λ(δ(q,a)); the Moore initial output is ignored (compared only
+    if both are Moore).
+Q17 What if a transition is missing?  -> Strict: error with the position; trap: go to explicit
+    state ⊥. We never assume a hidden trap state silently.
+Q18 What happens for an input symbol not in Σ?  -> Always an error with its position.
+Q19 What does the empty string give?  -> Mealy: no output; Moore: one output.
+Q20 Why is the machine deterministic?  -> Mealy/Moore are defined with a function δ; two transitions
+    for the same (state,symbol) is reported as E_NONDETERMINISTIC.
+Q21 How many flip-flops are needed?  -> ceil(log2 |Q|). 3 states -> 2 flip-flops.
+Q22 What are don't-cares in logic synthesis?  -> Unused state codes and undefined transitions;
+    they let us simplify the equations more.
+Q23 What is Quine–McCluskey?  -> A tabular method that finds prime implicants and a minimum
+    cover for Boolean simplification (like a Karnaugh map but systematic).
+Q24 What is Thompson's construction?  -> Builds an ε-NFA from a regex using small pieces for
+    symbol, union, concatenation, star.
+Q25 What is subset construction?  -> Turns an NFA into a DFA where each DFA state is a set of NFA
+    states (with ε-closure).
+Q26 What is a DFA vs an NFA?  -> DFA: exactly one move per (state,symbol); NFA: zero, one or many.
+Q27 Why Flask? Why Vercel?  -> Flask is a small Python web framework (JSON API); Vercel hosts the
+    static dashboard and runs the Flask app as a serverless function; free and public.
+Q28 Why is the API stateless?  -> Easier to deploy and scale on serverless; the browser keeps the
+    machine; Save downloads a JSON file.
+Q29 What is a bisimulation (simple)?  -> A set of state pairs such that paired states always give
+    the same output and move to paired states — a proof of equivalence.
+Q30 What are SCCs (strongly connected components)?  -> Groups of states where every state can reach
+    every other; computed with Tarjan's algorithm. An absorbing state is one that only loops to itself.
+Q31 Real-world examples of Mealy/Moore?  -> Mealy: vending machine, pattern/preamble detector, serial
+    adder, parity checker. Moore: traffic light, turnstile, elevator display, code lock, counter.
+Q32 What are limitations of your project?  -> Only deterministic machines; max 60 states; exact
+    logic minimisation up to 10 Boolean inputs; JFLAP file format implemented from the documented
+    structure and tested by round-trip, not yet confirmed against a real JFLAP install; no PDA/Turing
+    machines.
+Q33 What is future scope?  -> Nondeterministic/probabilistic transducers, PDA and Turing machines,
+    Hopcroft O(n log n) minimisation, Verilog/VHDL export, shareable links, classroom mode.
+Q34 How did you test it?  -> Section 8 above (195 tests, exhaustive/random cross-checks, oracles).
+Q35 What is the sequence detector generator?  -> Builds a detector for any pattern from the KMP
+    automaton; overlapping lets matches share symbols (1011 in 1011011 found twice), non-overlapping
+    does not.
+Q36 What is the difference between overlapping and non-overlapping detectors?  -> After a match,
+    overlapping goes back to the longest border of the pattern; non-overlapping restarts from S0.
+Q37 What is a timing diagram?  -> Clock, input, state and output over time; shows Mealy output
+    arrives with the transition and Moore output belongs to the state (one more output).
+Q38 Explain one thing you personally built.  -> (Each student: prepare 2 minutes on your own module.)
+
+##############################################################
+## 10. 5-MINUTE DEMO SCRIPT (DEMO PLAN)
+##############################################################
+ 1. Dashboard -> click "Mealy 101 detector": "This is a Mealy machine; output is on the edge."
+    Press Step a few times: highlighted state/edge, output so far, trace table, timing diagram.
+    Tick "Compare with the converted Moore machine": "Mealy gives 7 outputs, Moore 8 for 7 inputs."
+ 2. Convert page: "Mealy -> Moore: state S1 splits into S1[0] and S1[1]; green banner proves the
+    two machines are equivalent."
+ 3. Dashboard -> "Minimise a machine": "5 states become 3; q4 unreachable, q1 and q2 equivalent."
+ 4. Dashboard -> "Equivalence checker": "101 detector vs parity checker: NOT equivalent, shortest
+    counterexample is the single input 1."
+ 5. Analysis & Logic pages: reachability, completeness map, flip-flop equations.
+ 6. Real-World page: traffic light (Moore) and vending machine (Mealy) and why.
+ 7. Close: tests (195 pass), deployed on Vercel, GitHub repository, IEEE report.
+
+##############################################################
+## 11. THINGS TO PRACTISE ON PAPER (the faculty may ask)
+##############################################################
+ - Draw a Mealy and a Moore machine for "output 1 when the input has just ended in 11".
+ - Convert a small Mealy machine to Moore by hand (list pairs (q,o)).
+ - Minimise a 4–5 state machine with partition refinement.
+ - Decide if two small machines are equivalent using pairs (product).
+ - Write the output string for a given input on a given machine (watch n vs n+1!).
+
+=== END OF PASTE ===

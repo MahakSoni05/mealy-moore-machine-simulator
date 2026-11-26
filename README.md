@@ -118,7 +118,7 @@ print(check_equivalence(m, mealy_to_moore(m))["equivalent"])  # True
 
 ```text
 MealyMoore_Simulator_Milestone2/
-├── README.md · HOW_TO_RUN.txt · AI_RUN_GUIDE.txt · LICENSE · THIRD_PARTY_NOTICES.md
+├── README.md · HOW_TO_RUN.txt · AI_RUN_GUIDE.txt · VIVA_PREP_FOR_AI.txt · LICENSE · THIRD_PARTY_NOTICES.md
 ├── requirements.txt            all dependencies (runtime + tests + report tools)
 ├── SourceCode/                     ← deployable project (Vercel "Root Directory")
 │   ├── run.py                      local server (entry point)
