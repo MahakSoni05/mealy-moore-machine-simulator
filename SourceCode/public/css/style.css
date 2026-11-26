@@ -208,3 +208,8 @@ input[type=range] { accent-color: var(--accent); }
   .tb-group .btn { padding: 6px 8px; }
 }
 @media print { .sidebar, .topbar, .canvas-tools { display: none !important; } .app { display: block; } body { background: #fff; color: #000; } }
+
+/* simple dashboard */
+.step-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.step-card b { font-size: 15px; } .stepno { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; }
+details.card > summary { list-style: none; } details.card > summary::before { content: "▸ "; color: var(--accent); } details[open].card > summary::before { content: "▾ "; }

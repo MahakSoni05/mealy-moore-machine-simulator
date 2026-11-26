@@ -23,40 +23,34 @@
         const deg = st ? st.per_state_degree : {};
         const maxDeg = Math.max(1, M.input_alphabet.length);
         mount(root, html`
-          ${App.pageHead('Dashboard', 'Live overview of the machine you are working on, plus one-click access to every tool.',
-            html`<button class="btn primary" data-go="simulate">▶ Simulate</button><button class="btn" data-go="editor">✎ Edit diagram</button>`)}
+          ${App.pageHead('Welcome', 'Pick a machine, run it, then convert, minimise or compare it. Everything here is one click.')}
+          <div class="card" style="margin-bottom:16px"><h3><span>Start in 3 easy steps</span></h3>
+            <div class="grid g3">
+              <div class="step-card"><span class="stepno">1</span><b>Pick a machine</b><span class="muted small">Press one of the demo buttons below, or use “Load example…” at the top.</span></div>
+              <div class="step-card"><span class="stepno">2</span><b>Run it</b><span class="muted small">Simulate shows every step, the output and a timing diagram.</span><div class="row"><button class="btn small primary" data-go="simulate">▶ Open Simulate</button></div></div>
+              <div class="step-card"><span class="stepno">3</span><b>Explore</b><span class="muted small">Convert Mealy ⇄ Moore, minimise, or check two machines are equal.</span><div class="row"><button class="btn small" data-go="convert">Convert</button><button class="btn small" data-go="minimize">Minimise</button><button class="btn small" data-go="equivalence">Compare</button></div></div>
+            </div></div>
           <div class="card" style="margin-bottom:16px;border-color:var(--accent)"><h3><span>★ Quick demos</span><small>one click loads a ready-made machine and opens the right page</small></h3>
             <div class="grid g4">${DEMOS.map((d, i) => html`<button class="btn demo-btn" data-demo="${i}" style="flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;white-space:normal;text-align:left"><b>${d.icon} ${d.label}</b><span class="muted small" style="font-weight:500">${d.sub}</span></button>`)}</div></div>
-          <div class="kpis">
-            ${kpi(M.states.length, 'States', st ? `${st.sccs} strongly-connected comp.` : '…', 'var(--accent)')}
-            ${kpi(M.transitions.length, 'Transitions', `of ${M.states.length * M.input_alphabet.length} possible`, 'var(--accent-2)')}
-            ${kpi(M.input_alphabet.length, 'Input symbols', M.input_alphabet.slice(0, 6).join(' ') || '—', 'var(--mealy)')}
-            ${kpi(M.output_alphabet.length, 'Output symbols', M.output_alphabet.slice(0, 6).join(' ') || '—', 'var(--moore)')}
-            ${kpi(st ? App.pct(st.completeness) : '…', 'Completeness', st && st.complete ? 'every transition defined' : 'missing transitions', st && st.complete ? 'var(--ok)' : 'var(--warn)')}
-            ${kpi(st ? App.pct(st.reachable_ratio) : '…', 'Reachable', st ? `${st.unreachable} unreachable state(s)` : '…', st && st.unreachable ? 'var(--bad)' : 'var(--ok)')}
-          </div>
-          <div class="split">
-            <div class="card"><h3><span>${M.name} ${App.kindBadge(M.kind)}</span><small>start: ${M.start || '—'}</small></h3>
-              <div class="canvas-wrap"><div class="canvas" id="dashCanvas"></div></div>
-              <div class="legend"><span><i style="border-color:var(--accent-2)"></i>start state</span><span><i style="border-style:dashed;border-color:var(--faint)"></i>unreachable</span><span>${M.kind === 'mealy' ? 'edge label = input / output' : 'state label = name / output'}</span></div></div>
-            <div class="stack">
-              <div class="card"><h3><span>Automatic validation</span>${S.summary ? html`<span class="pill ${S.summary.errors ? 'bad' : S.summary.warnings ? 'warn' : 'ok'}">${S.summary.errors} err · ${S.summary.warnings} warn</span>` : ''}</h3>
-                ${S.issues ? App.issuesHtml(S.issues) : html`<span class="spin"></span>`}</div>
-              <div class="card"><h3><span>Transitions per state</span><small>of ${maxDeg} inputs</small></h3>
-                ${M.states.length ? M.states.slice(0, 12).map((s) => html`<div class="row" style="margin-bottom:7px"><span class="mono" style="width:78px;overflow:hidden;text-overflow:ellipsis">${s}</span><div class="bar" style="flex:1"><i style="width:${((deg[s] || 0) / maxDeg) * 100}%"></i></div><span class="mono small">${deg[s] || 0}</span></div>`) : html`<div class="empty">No states yet</div>`}</div>
+          <div class="card"><h3><span>Your current machine: ${M.name} ${App.kindBadge(M.kind)}</span>${S.summary ? html`<span class="pill ${S.summary.errors ? 'bad' : S.summary.warnings ? 'warn' : 'ok'}">${S.summary.errors ? '✗ ' + S.summary.errors + ' error(s)' : S.summary.warnings ? '⚠ ' + S.summary.warnings + ' warning(s)' : '✓ valid'}</span>` : ''}</h3>
+            <div class="row" style="margin-bottom:10px"><span class="chip">${App.plural(M.states.length, 'state')}</span><span class="chip">${App.plural(M.transitions.length, 'transition')}</span><span class="chip">start: ${M.start || '—'}</span><button class="btn small" data-go="editor">✎ Edit diagram</button><button class="btn small" data-go="analysis">Check problems</button></div>
+            <div class="canvas-wrap"><div class="canvas short" id="dashCanvas"></div></div>
+            <div class="legend"><span><i style="border-color:var(--accent-2)"></i>start state</span><span><i style="border-style:dashed;border-color:var(--faint)"></i>unreachable</span><span>${M.kind === 'mealy' ? 'edge label = input / output' : 'state label = name / output'}</span></div></div>
+          <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">More details — statistics and validation</summary>
+            <div class="kpis" style="margin-top:14px">
+              ${kpi(M.states.length, 'States', st ? `${st.sccs} strongly-connected comp.` : '…', 'var(--accent)')}
+              ${kpi(M.transitions.length, 'Transitions', `of ${M.states.length * M.input_alphabet.length} possible`, 'var(--accent-2)')}
+              ${kpi(M.input_alphabet.length, 'Input symbols', M.input_alphabet.slice(0, 6).join(' ') || '—', 'var(--mealy)')}
+              ${kpi(M.output_alphabet.length, 'Output symbols', M.output_alphabet.slice(0, 6).join(' ') || '—', 'var(--moore)')}
+              ${kpi(st ? App.pct(st.completeness) : '…', 'Completeness', st && st.complete ? 'every transition defined' : 'missing transitions', st && st.complete ? 'var(--ok)' : 'var(--warn)')}
+              ${kpi(st ? App.pct(st.reachable_ratio) : '…', 'Reachable', st ? `${st.unreachable} unreachable state(s)` : '…', st && st.unreachable ? 'var(--bad)' : 'var(--ok)')}
             </div>
-          </div>
-          <h2 style="margin:26px 0 12px;font-size:17px">Start from an example</h2>
-          <div class="grid g4" id="exGrid"></div>
-          <h2 style="margin:26px 0 12px;font-size:17px">What you can do here</h2>
-          <div class="grid g3">${[
-            ['editor', '✎', 'Interactive diagram editor', 'Click to add states and transitions, drag to arrange, undo/redo everything.'],
-            ['simulate', '▶', 'Step-by-step debugger', 'Step forward/back, breakpoints, timing diagram, Mealy vs Moore side-by-side.'],
-            ['convert', '⇄', 'Mealy ⇄ Moore conversion', 'State splitting explained, proven equivalent by the checker.'],
-            ['minimize', '⇲', 'Minimisation', 'Partition refinement rounds, merged groups, unreachable removal.'],
-            ['equivalence', '≡', 'Equivalence checker', 'Shortest counterexample or a bisimulation proof — any machine pair.'],
-            ['logic', '⚡', 'Digital-logic view', 'State assignment and minimised next-state / output equations.'],
-          ].map(([id, ic, t, d]) => html`<a class="card ex-card" href="#/${id}" style="text-decoration:none;color:inherit"><b>${ic} ${t}</b><small>${d}</small></a>`)}</div>`);
+            <div class="grid g2">
+              <div>${S.issues ? App.issuesHtml(S.issues) : html`<span class="spin"></span>`}</div>
+              <div>${M.states.length ? M.states.slice(0, 12).map((s) => html`<div class="row" style="margin-bottom:7px"><span class="mono" style="width:78px;overflow:hidden;text-overflow:ellipsis">${s}</span><div class="bar" style="flex:1"><i style="width:${((deg[s] || 0) / maxDeg) * 100}%"></i></div><span class="mono small">${deg[s] || 0}</span></div>`) : html`<div class="empty">No states yet</div>`}</div>
+            </div></details>
+          <h2 style="margin:26px 0 12px;font-size:17px">All example machines</h2>
+          <div class="grid g4" id="exGrid"></div>`);
         $$('[data-go]', root).forEach((b) => (b.onclick = () => App.go(b.dataset.go)));
         $$('[data-demo]', root).forEach((b) => (b.onclick = async () => {
           const d = DEMOS[+b.dataset.demo];
