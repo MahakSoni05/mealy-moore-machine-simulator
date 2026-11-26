@@ -19,7 +19,7 @@
           html`<span class="muted small">Current machine: <b>${M.name}</b></span>`)}
         ${M.kind === 'mealy' ? html`<div class="card" style="margin-bottom:16px"><div class="row"><label class="field" style="width:230px">Initial output of the Moore start state<select class="select" id="cInit">${M.output_alphabet.map((o) => html`<option>${o}</option>`)}</select></label>
           <button class="btn primary" id="cRun" style="margin-top:18px">Convert</button><span class="hint" style="margin-top:18px">The Moore machine emits this symbol once before reading any input (a Mealy machine has no counterpart for it).</span></div></div>` : ''}
-        <div id="cOut"></div>`);
+        ${App.exampleBar('convert')}<div id="cOut"></div>`);
       const run = async () => {
         const out = $('#cOut', root); mount(out, html`<span class="spin"></span>`);
         self.ds.forEach((d) => d.destroy()); self.ds = [];
@@ -59,7 +59,7 @@
     id: 'minimize', title: 'State Minimisation', icon: '⇲', group: 'Transform', label: 'Minimise',
     async render(root) {
       const self = this; const M = S.M; self.ds = [];
-      mount(root, html`${App.pageHead('State minimisation', 'Partition refinement: remove unreachable states, then merge states that no input sequence can tell apart.')}<div id="mOut"><span class="spin"></span></div>`);
+      mount(root, html`${App.pageHead('State minimisation', 'Partition refinement: remove unreachable states, then merge states that no input sequence can tell apart.')}${App.exampleBar('minimize')}<div id="mOut"><span class="spin"></span></div>`);
       const out = $('#mOut', root);
       try {
         const r = await api('/minimize', { machine: M });
@@ -100,6 +100,7 @@
       const self = this; const A = S.M; self.ds = []; self.B = null;
       mount(root, html`
         ${App.pageHead('Machine equivalence checker', 'Two machines are equivalent when every input word produces the same output word. The checker explores the product automaton (BFS) and returns the shortest counterexample, or a bisimulation proof.')}
+        ${App.exampleBar('equivalence')}
         <div class="card" style="margin-bottom:16px"><div class="row" style="align-items:end">
           <div><div class="hint" style="font-weight:700;margin-bottom:6px">Machine A</div><span class="chip">${A.name}</span> ${App.kindBadge(A.kind)} <small class="muted">(current machine)</small></div>
           <label class="field" style="min-width:230px">Machine B is …<select class="select" id="eSrc">
@@ -118,6 +119,7 @@
       $('#eFileIn', root).onchange = async (e) => { const f = e.target.files[0]; if (f) $('#eJson', root).value = await f.text(); };
       if (params.b === 'stash' && S.compareB) { self.B = S.compareB; S.compareB = null; }
       if (params.bex) { $('#eSrc', root).value = 'example'; $('#eEx', root).value = params.bex; syncSrc(); }
+      if (params.bsrc) { $('#eSrc', root).value = params.bsrc; syncSrc(); }
 
       const getB = async () => {
         if (self.B) { const b = self.B; self.B = null; return b; }
@@ -165,7 +167,7 @@
         } catch (e) { errBox(out, e); }
       };
       $('#eRun', root).onclick = run;
-      if (params.b === 'stash' || params.auto || params.bex) await run();
+      if (params.b === 'stash' || params.auto || params.bex || params.bsrc) await run();
     },
     destroy() { (this.ds || []).forEach((d) => d.destroy()); this.ds = []; },
   });
@@ -175,7 +177,7 @@
     id: 'analysis', title: 'Analysis & Validation', icon: '◎', group: 'Verify', label: 'Analysis & Validation',
     async render(root) {
       const self = this; const M = S.M;
-      mount(root, html`${App.pageHead('Reachability analysis & automatic validation', 'Which states can ever be entered, which transitions are missing, and everything the validator found.')}<div id="aOut"><span class="spin"></span></div>`);
+      mount(root, html`${App.pageHead('Reachability analysis & automatic validation', 'Which states can ever be entered, which transitions are missing, and everything the validator found.')}${App.exampleBar('analysis')}<div id="aOut"><span class="spin"></span></div>`);
       const out = $('#aOut', root);
       try {
         const [a, v] = await Promise.all([api('/analyze', { machine: M }), api('/validate', { machine: M })]);
@@ -216,7 +218,7 @@
     async render(root) {
       const self = this; const M = S.M; self.enc = self.enc || 'binary';
       mount(root, html`${App.pageHead('From state machine to logic gates', 'State assignment, the state table in binary, and minimised next-state / output equations (Quine–McCluskey, don’t-cares for unused codes).',
-        html`<div class="seg" id="lEnc"><button data-e="binary" class="${self.enc === 'binary' ? 'on' : ''}">Binary</button><button data-e="gray" class="${self.enc === 'gray' ? 'on' : ''}">Gray</button></div>`)}<div id="lOut"><span class="spin"></span></div>`);
+        html`<div class="seg" id="lEnc"><button data-e="binary" class="${self.enc === 'binary' ? 'on' : ''}">Binary</button><button data-e="gray" class="${self.enc === 'gray' ? 'on' : ''}">Gray</button></div>`)}${App.exampleBar('logic')}<div id="lOut"><span class="spin"></span></div>`);
       $$('#lEnc button', root).forEach((b) => (b.onclick = () => { self.enc = b.dataset.e; App.render(); }));
       const out = $('#lOut', root);
       try {

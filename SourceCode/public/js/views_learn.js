@@ -184,6 +184,7 @@
         return lines.join('\n');
       };
       mount(root, html`${App.pageHead('Test lab, exports & machine report', 'Run a batch of test cases with expected outputs (this produces the T01, T02, … table for your report), and export the machine in several formats.')}
+        ${App.exampleBar('lab')}
         <div class="grid g2">
           <div class="card"><h3><span>Batch test runner</span><small>one case per line: <code>input,expected</code></small></h3>
             <textarea class="input" id="tCsv" rows="11" spellcheck="false" placeholder="input,expected"></textarea>

@@ -215,6 +215,36 @@
     return r;
   };
 
+  /* ------------------------------------------- "Try an example" buttons (one bar per feature page)
+     item = [example id, button label, optional page params] */
+  const XB = {
+    editor: [['mealy-seq101', 'Mealy 101 detector'], ['moore-traffic-light', 'Moore traffic light'], ['mealy-vending', 'Vending machine'], ['mealy-serial-adder', 'Serial adder']],
+    simulate: [['mealy-seq101', 'Mealy 101 detector', { input: '1010101' }], ['moore-traffic-light', 'Moore traffic light', { input: 't t t e t' }], ['mealy-vending', 'Vending machine', { input: '5 5 10 10 5' }],
+      ['mealy-serial-adder', 'Serial adder 3+5', { input: '11 10 01 00' }], ['moore-digital-lock', 'Code lock 1-2-3', { input: '1 2 3' }]],
+    convert: [['mealy-seq101', 'Mealy 101 detector → Moore'], ['mealy-vending', 'Vending machine → Moore'], ['mealy-serial-adder', 'Serial adder → Moore'], ['moore-traffic-light', 'Traffic light → Mealy'], ['moore-turnstile', 'Turnstile → Mealy']],
+    minimize: [['mealy-redundant', 'Redundant machine (5 → 3)'], ['mealy-seq101', '101 detector (already minimal)'], ['mealy-vending', 'Vending machine'], ['moore-seq1011', 'Moore 1011 detector']],
+    equivalence: [['mealy-seq101', '101 detector vs parity (different)', { bex: 'mealy-parity' }], ['mealy-vending', 'Vending vs its Moore version (same)', { bsrc: 'converted' }],
+      ['mealy-redundant', 'Redundant vs minimised (same)', { bsrc: 'minimal' }]],
+    analysis: [['mealy-redundant', 'Machine with an unreachable state'], ['mealy-seq101', 'Clean machine'], ['mealy-vending', 'Vending machine'], ['moore-digital-lock', 'Code lock']],
+    logic: [['mealy-seq101', 'Mealy 101 detector'], ['moore-seq1011', 'Moore 1011 detector'], ['moore-mod3-counter', 'Modulo-3 counter'], ['moore-traffic-light', 'Traffic light']],
+    lab: [['mealy-seq101', 'Mealy 101 detector'], ['mealy-vending', 'Vending machine'], ['mealy-serial-adder', 'Serial adder']],
+  };
+  App.exampleBar = (view) => html`<div class="card" style="margin-bottom:16px;padding:12px 16px"><div class="row"><b class="small" style="color:var(--accent)">★ Try an example:</b>${(XB[view] || []).map((x, i) => html`<button class="btn small" data-xb="${view}:${i}">${x[1]}</button>`)}</div></div>`;
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest ? ev.target.closest('[data-xb]') : null;
+    if (!b) return;
+    const [view, i] = b.dataset.xb.split(':');
+    const item = (XB[view] || [])[+i];
+    if (!item) return;
+    try {
+      await App.loadExample(item[0], { quiet: true });
+      App.toast('Loaded: ' + item[1], 'ok');
+      const before = location.hash;
+      App.go(view, item[2]);
+      if (location.hash === before) App.render();     // same page, same parameters: refresh it
+    } catch (e) { App.fail(e); }
+  });
+
   /* ------------------------------------------------------------- router */
   const routes = [];
   App.route = (def) => { routes.push(def); App.views[def.id] = def; };
@@ -226,7 +256,16 @@
     return { id: path || 'dashboard', params: Object.fromEntries(new URLSearchParams(qs || '')) };
   };
   App.go = (id, params) => { location.hash = '#/' + id + (params ? '?' + new URLSearchParams(params) : ''); };
-  App.render = async () => {
+  /* Renders run strictly one after another (a page's destroy() must never run before its render() has
+     finished registering listeners); a queued render that was overtaken by a newer request is skipped. */
+  let renderChain = Promise.resolve();
+  let renderTicket = 0;
+  App.render = () => {
+    const ticket = ++renderTicket;
+    renderChain = renderChain.then(() => (ticket === renderTicket ? doRender() : undefined)).catch((e) => console.error(e));
+    return renderChain;
+  };
+  const doRender = async () => {
     const { id, params } = App.parseHash();
     const def = App.views[id] || App.views.dashboard;
     if (current && current.destroy) { try { current.destroy(); } catch (e) { console.error(e); } }

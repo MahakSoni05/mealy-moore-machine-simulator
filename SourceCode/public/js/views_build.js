@@ -88,6 +88,7 @@
       self.mode = 'select'; self.pending = null; self.tab = self.tab || 'machine';
       mount(root, html`
         ${App.pageHead('Interactive state-diagram editor', 'Build a Mealy or Moore machine visually. Everything is undoable; the machine is validated as you type.')}
+        ${App.exampleBar('editor')}
         <div class="split">
           <div>
             <div class="canvas-wrap"><div class="canvas tall" id="edCanvas"></div>
@@ -367,6 +368,7 @@
       const demo = params.input ?? (S.demoInput || M0.input_alphabet.concat(M0.input_alphabet).slice(0, 6).join(M0.input_alphabet.some((a) => a.length > 1) ? ' ' : ''));
       mount(root, html`
         ${App.pageHead('Step-by-step simulation & debugger', 'Run a string through the machine, step forwards and backwards, set breakpoints and watch the timing diagram.')}
+        ${App.exampleBar('simulate')}
         <div class="split">
           <div class="stack">
             <div class="card">
