@@ -1,0 +1,44 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "moore",
+  "name": "Moore turnstile",
+  "states": [
+    "LOCKED",
+    "UNLOCKED"
+  ],
+  "input_alphabet": [
+    "coin",
+    "push"
+  ],
+  "output_alphabet": [
+    "BLOCK",
+    "PASS"
+  ],
+  "start": "LOCKED",
+  "transitions": [
+    {
+      "from": "LOCKED",
+      "input": "coin",
+      "to": "UNLOCKED"
+    },
+    {
+      "from": "LOCKED",
+      "input": "push",
+      "to": "LOCKED"
+    },
+    {
+      "from": "UNLOCKED",
+      "input": "coin",
+      "to": "UNLOCKED"
+    },
+    {
+      "from": "UNLOCKED",
+      "input": "push",
+      "to": "LOCKED"
+    }
+  ],
+  "state_outputs": {
+    "LOCKED": "BLOCK",
+    "UNLOCKED": "PASS"
+  }
+}

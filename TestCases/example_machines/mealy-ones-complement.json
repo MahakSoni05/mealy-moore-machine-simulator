@@ -1,0 +1,31 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "mealy",
+  "name": "Mealy 1's complementer",
+  "states": [
+    "A"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "1",
+    "0"
+  ],
+  "start": "A",
+  "transitions": [
+    {
+      "from": "A",
+      "input": "0",
+      "to": "A",
+      "output": "1"
+    },
+    {
+      "from": "A",
+      "input": "1",
+      "to": "A",
+      "output": "0"
+    }
+  ]
+}

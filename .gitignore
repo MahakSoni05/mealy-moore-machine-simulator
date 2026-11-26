@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vercel/
+.DS_Store
+node_modules/
+.claude/
+.idea/
+.vscode/
+*.log
+.env
+.env.*

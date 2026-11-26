@@ -1,0 +1,83 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "mealy",
+  "name": "Mealy redundant demo (minimisation)",
+  "states": [
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "q4"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start": "q0",
+  "transitions": [
+    {
+      "from": "q0",
+      "input": "0",
+      "to": "q1",
+      "output": "0"
+    },
+    {
+      "from": "q0",
+      "input": "1",
+      "to": "q2",
+      "output": "0"
+    },
+    {
+      "from": "q1",
+      "input": "0",
+      "to": "q3",
+      "output": "1"
+    },
+    {
+      "from": "q1",
+      "input": "1",
+      "to": "q0",
+      "output": "0"
+    },
+    {
+      "from": "q2",
+      "input": "0",
+      "to": "q3",
+      "output": "1"
+    },
+    {
+      "from": "q2",
+      "input": "1",
+      "to": "q0",
+      "output": "0"
+    },
+    {
+      "from": "q3",
+      "input": "0",
+      "to": "q3",
+      "output": "0"
+    },
+    {
+      "from": "q3",
+      "input": "1",
+      "to": "q0",
+      "output": "1"
+    },
+    {
+      "from": "q4",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+    },
+    {
+      "from": "q4",
+      "input": "1",
+      "to": "q3",
+      "output": "1"
+    }
+  ]
+}

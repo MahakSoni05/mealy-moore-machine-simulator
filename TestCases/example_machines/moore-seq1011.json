@@ -1,0 +1,80 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "moore",
+  "name": "Moore sequence detector 1011 (overlapping)",
+  "states": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "0",
+      "to": "S0"
+    },
+    {
+      "from": "S0",
+      "input": "1",
+      "to": "S1"
+    },
+    {
+      "from": "S1",
+      "input": "0",
+      "to": "S2"
+    },
+    {
+      "from": "S1",
+      "input": "1",
+      "to": "S1"
+    },
+    {
+      "from": "S2",
+      "input": "0",
+      "to": "S0"
+    },
+    {
+      "from": "S2",
+      "input": "1",
+      "to": "S3"
+    },
+    {
+      "from": "S3",
+      "input": "0",
+      "to": "S2"
+    },
+    {
+      "from": "S3",
+      "input": "1",
+      "to": "S4"
+    },
+    {
+      "from": "S4",
+      "input": "0",
+      "to": "S2"
+    },
+    {
+      "from": "S4",
+      "input": "1",
+      "to": "S1"
+    }
+  ],
+  "state_outputs": {
+    "S0": "0",
+    "S1": "0",
+    "S2": "0",
+    "S3": "0",
+    "S4": "1"
+  }
+}

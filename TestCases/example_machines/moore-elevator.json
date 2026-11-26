@@ -1,0 +1,57 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "moore",
+  "name": "Moore 3-floor elevator display",
+  "states": [
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "input_alphabet": [
+    "up",
+    "down"
+  ],
+  "output_alphabet": [
+    "1",
+    "2",
+    "3"
+  ],
+  "start": "F1",
+  "transitions": [
+    {
+      "from": "F1",
+      "input": "up",
+      "to": "F2"
+    },
+    {
+      "from": "F1",
+      "input": "down",
+      "to": "F1"
+    },
+    {
+      "from": "F2",
+      "input": "up",
+      "to": "F3"
+    },
+    {
+      "from": "F2",
+      "input": "down",
+      "to": "F1"
+    },
+    {
+      "from": "F3",
+      "input": "up",
+      "to": "F3"
+    },
+    {
+      "from": "F3",
+      "input": "down",
+      "to": "F2"
+    }
+  ],
+  "state_outputs": {
+    "F1": "1",
+    "F2": "2",
+    "F3": "3"
+  }
+}

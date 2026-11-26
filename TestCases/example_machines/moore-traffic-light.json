@@ -1,0 +1,70 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "moore",
+  "name": "Moore traffic-light controller",
+  "states": [
+    "R",
+    "G",
+    "Y",
+    "F"
+  ],
+  "input_alphabet": [
+    "t",
+    "e"
+  ],
+  "output_alphabet": [
+    "RED",
+    "GREEN",
+    "YELLOW",
+    "FLASH"
+  ],
+  "start": "R",
+  "transitions": [
+    {
+      "from": "R",
+      "input": "t",
+      "to": "G"
+    },
+    {
+      "from": "R",
+      "input": "e",
+      "to": "F"
+    },
+    {
+      "from": "G",
+      "input": "t",
+      "to": "Y"
+    },
+    {
+      "from": "G",
+      "input": "e",
+      "to": "F"
+    },
+    {
+      "from": "Y",
+      "input": "t",
+      "to": "R"
+    },
+    {
+      "from": "Y",
+      "input": "e",
+      "to": "F"
+    },
+    {
+      "from": "F",
+      "input": "t",
+      "to": "R"
+    },
+    {
+      "from": "F",
+      "input": "e",
+      "to": "F"
+    }
+  ],
+  "state_outputs": {
+    "R": "RED",
+    "G": "GREEN",
+    "Y": "YELLOW",
+    "F": "FLASH"
+  }
+}

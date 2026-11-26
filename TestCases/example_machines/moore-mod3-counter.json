@@ -1,0 +1,57 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "moore",
+  "name": "Moore modulo-3 counter",
+  "states": [
+    "C0",
+    "C1",
+    "C2"
+  ],
+  "input_alphabet": [
+    "i",
+    "r"
+  ],
+  "output_alphabet": [
+    "0",
+    "1",
+    "2"
+  ],
+  "start": "C0",
+  "transitions": [
+    {
+      "from": "C0",
+      "input": "i",
+      "to": "C1"
+    },
+    {
+      "from": "C0",
+      "input": "r",
+      "to": "C0"
+    },
+    {
+      "from": "C1",
+      "input": "i",
+      "to": "C2"
+    },
+    {
+      "from": "C1",
+      "input": "r",
+      "to": "C0"
+    },
+    {
+      "from": "C2",
+      "input": "i",
+      "to": "C0"
+    },
+    {
+      "from": "C2",
+      "input": "r",
+      "to": "C0"
+    }
+  ],
+  "state_outputs": {
+    "C0": "0",
+    "C1": "1",
+    "C2": "2"
+  }
+}

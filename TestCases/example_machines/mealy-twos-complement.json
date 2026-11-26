@@ -1,0 +1,44 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "mealy",
+  "name": "Mealy 2's complementer (LSB first)",
+  "states": [
+    "A",
+    "B"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start": "A",
+  "transitions": [
+    {
+      "from": "A",
+      "input": "0",
+      "to": "A",
+      "output": "0"
+    },
+    {
+      "from": "A",
+      "input": "1",
+      "to": "B",
+      "output": "1"
+    },
+    {
+      "from": "B",
+      "input": "0",
+      "to": "B",
+      "output": "1"
+    },
+    {
+      "from": "B",
+      "input": "1",
+      "to": "B",
+      "output": "0"
+    }
+  ]
+}

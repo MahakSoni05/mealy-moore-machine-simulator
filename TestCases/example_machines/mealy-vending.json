@@ -1,0 +1,58 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "mealy",
+  "name": "Mealy vending machine (price 15)",
+  "states": [
+    "S0",
+    "S5",
+    "S10"
+  ],
+  "input_alphabet": [
+    "5",
+    "10"
+  ],
+  "output_alphabet": [
+    "N",
+    "D",
+    "DC"
+  ],
+  "start": "S0",
+  "transitions": [
+    {
+      "from": "S0",
+      "input": "5",
+      "to": "S5",
+      "output": "N"
+    },
+    {
+      "from": "S0",
+      "input": "10",
+      "to": "S10",
+      "output": "N"
+    },
+    {
+      "from": "S5",
+      "input": "5",
+      "to": "S10",
+      "output": "N"
+    },
+    {
+      "from": "S5",
+      "input": "10",
+      "to": "S0",
+      "output": "D"
+    },
+    {
+      "from": "S10",
+      "input": "5",
+      "to": "S0",
+      "output": "D"
+    },
+    {
+      "from": "S10",
+      "input": "10",
+      "to": "S0",
+      "output": "DC"
+    }
+  ]
+}

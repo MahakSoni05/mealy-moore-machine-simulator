@@ -1,0 +1,6 @@
+input,expected
+,BLOCK
+coin,BLOCK PASS
+push,BLOCK BLOCK
+push coin push coin coin,BLOCK BLOCK PASS BLOCK PASS PASS
+zzz,ERROR

@@ -1,0 +1,6 @@
+input,expected
+,RED
+t,RED GREEN
+e,RED FLASH
+t t t e t,RED GREEN YELLOW RED FLASH RED
+x,ERROR

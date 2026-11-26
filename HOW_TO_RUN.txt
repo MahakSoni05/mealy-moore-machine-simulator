@@ -1,0 +1,117 @@
+=====================================================================
+ MEALY & MOORE MACHINE SIMULATOR  -  HOW TO RUN  (for humans)
+ CSET302 - Automata Theory and Computability - Bennett University
+=====================================================================
+
+WHAT YOU NEED
+  * Python 3.10 or newer (tested on 3.12)      ->  python3 --version
+  * A modern browser (Chrome, Edge, Firefox, Safari)
+  * Internet is only needed to install Flask the first time.
+    Nothing else: no Node.js, no database, no build step.
+
+
+A) RUN IT ON YOUR COMPUTER (about 2 minutes)
+--------------------------------------------
+  1. Open a terminal and go to the project folder:
+         cd MealyMoore_Simulator_Milestone2
+
+  2. Create a virtual environment and activate it:
+         macOS / Linux :   python3 -m venv .venv
+                           source .venv/bin/activate
+         Windows       :   py -m venv .venv
+                           .venv\Scripts\activate
+
+  3. Install the dependencies:
+         pip install -r requirements-dev.txt
+     (the running app itself only needs:  pip install -r SourceCode/requirements.txt)
+
+  4. Start the app:
+         python SourceCode/run.py
+
+  5. Open the address printed in the terminal:
+         http://127.0.0.1:8000
+     To use another port:   PORT=9000 python SourceCode/run.py
+     (Windows PowerShell:   $env:PORT=9000; python SourceCode\run.py)
+
+  6. Stop the app with Ctrl+C.
+
+  First things to try in the browser
+     - Dashboard -> click any example card (13 built-in machines).
+     - "Simulate & Debug" -> press Step, Back, Play; tick "Compare with the
+       converted machine" to see Mealy (n outputs) vs Moore (n+1 outputs).
+     - "Diagram Editor" -> double-click empty space to add a state; use the
+       Transition tool to connect states; Ctrl+Z / Ctrl+Shift+Z to undo / redo.
+     - "Convert", "Minimise", "Equivalence & Compare", "Analysis", "Digital-Logic".
+     - Moon/sun button (top right) switches dark / light theme.
+
+
+B) RUN THE AUTOMATED TESTS
+--------------------------
+         pytest TestCases -q
+     Expected last line:   195 passed
+
+  Regenerate the test-evidence tables used in the report:
+         python tools/make_test_evidence.py
+
+
+C) REBUILD SCREENSHOTS, FIGURES, REPORT AND SLIDES (optional)
+-------------------------------------------------------------
+  (The app must be running for screenshots; Google Chrome must be installed.)
+         python tools/capture_screenshots.py http://127.0.0.1:8000
+         python tools/make_figures.py
+         python tools/make_test_evidence.py
+         python tools/build_report.py        ->  Report/*.pdf and Report/*.docx
+         python tools/build_slides.py        ->  Presentation/*.pptx
+
+
+D) PUT THE PROJECT ON GITHUB
+----------------------------
+  1. Create an empty repository on github.com (no README, no .gitignore).
+  2. In the project folder:
+         git init
+         git add .
+         git commit -m "Mealy & Moore Machine Simulator - Milestone II"
+         git branch -M main
+         git remote add origin https://github.com/<your-username>/<repo-name>.git
+         git push -u origin main
+  3. Do not commit secrets. The .gitignore already excludes .venv, caches, etc.
+     A GitHub Actions workflow (.github/workflows/tests.yml) runs the tests on every push.
+
+
+E) DEPLOY ON VERCEL
+-------------------
+  1. Push the project to GitHub (section D).
+  2. Go to https://vercel.com/new and import the repository.
+  3. IMPORTANT - set  "Root Directory"  to:   SourceCode
+     Framework preset: "Other". Leave build/output settings empty.
+  4. Click Deploy. Vercel serves SourceCode/public as the website and runs
+     SourceCode/api/index.py (Flask) as a serverless Python function for /api/*.
+  5. Open the URL Vercel gives you and check  <url>/api/health  -> {"status":"ok",...}
+
+  Vercel via command line (alternative):
+         npm i -g vercel
+         cd SourceCode
+         vercel          (preview)      vercel --prod   (production)
+
+  Notes: the API is stateless; "Save" downloads a JSON file, and the editor
+  also remembers your machine in the browser (localStorage). Python version is
+  pinned in SourceCode/.python-version (3.12).
+
+
+TROUBLESHOOTING
+---------------
+  "Address already in use" / blank page on macOS
+      Port 5000 is used by AirPlay Receiver; this project uses 8000 by default.
+      Pick another port with the PORT variable if 8000 is busy as well.
+  "ModuleNotFoundError: flask"
+      The virtual environment is not active - repeat step 2, then step 3.
+  Page loads but shows "Cannot reach the server"
+      The Python server is not running - repeat step 4.
+  Diagrams look empty
+      Press the "Fit" button in the editor or reload the page (Ctrl/Cmd+R).
+  Vercel shows 404 for the site
+      Root Directory was not set to SourceCode (step E3). Change it in
+      Project Settings -> General and redeploy.
+  Vercel shows 500 for /api/...
+      Open the function logs in the Vercel dashboard; make sure
+      SourceCode/requirements.txt contains flask==3.1.3.

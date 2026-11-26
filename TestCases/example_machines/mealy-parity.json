@@ -1,0 +1,44 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "mealy",
+  "name": "Mealy running-parity checker",
+  "states": [
+    "EVEN",
+    "ODD"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start": "EVEN",
+  "transitions": [
+    {
+      "from": "EVEN",
+      "input": "0",
+      "to": "EVEN",
+      "output": "0"
+    },
+    {
+      "from": "EVEN",
+      "input": "1",
+      "to": "ODD",
+      "output": "1"
+    },
+    {
+      "from": "ODD",
+      "input": "0",
+      "to": "ODD",
+      "output": "1"
+    },
+    {
+      "from": "ODD",
+      "input": "1",
+      "to": "EVEN",
+      "output": "0"
+    }
+  ]
+}

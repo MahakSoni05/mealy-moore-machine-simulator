@@ -1,0 +1,6 @@
+input,expected
+,
+0,0
+1,0
+1010101,0010101
+x,ERROR

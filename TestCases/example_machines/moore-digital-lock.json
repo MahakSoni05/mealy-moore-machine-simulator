@@ -1,0 +1,89 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "moore",
+  "name": "Moore digital code lock (1-2-3)",
+  "states": [
+    "L0",
+    "L1",
+    "L2",
+    "L3"
+  ],
+  "input_alphabet": [
+    "1",
+    "2",
+    "3"
+  ],
+  "output_alphabet": [
+    "LOCKED",
+    "OPEN"
+  ],
+  "start": "L0",
+  "transitions": [
+    {
+      "from": "L0",
+      "input": "1",
+      "to": "L1"
+    },
+    {
+      "from": "L0",
+      "input": "2",
+      "to": "L0"
+    },
+    {
+      "from": "L0",
+      "input": "3",
+      "to": "L0"
+    },
+    {
+      "from": "L1",
+      "input": "1",
+      "to": "L1"
+    },
+    {
+      "from": "L1",
+      "input": "2",
+      "to": "L2"
+    },
+    {
+      "from": "L1",
+      "input": "3",
+      "to": "L0"
+    },
+    {
+      "from": "L2",
+      "input": "1",
+      "to": "L1"
+    },
+    {
+      "from": "L2",
+      "input": "2",
+      "to": "L0"
+    },
+    {
+      "from": "L2",
+      "input": "3",
+      "to": "L3"
+    },
+    {
+      "from": "L3",
+      "input": "1",
+      "to": "L1"
+    },
+    {
+      "from": "L3",
+      "input": "2",
+      "to": "L0"
+    },
+    {
+      "from": "L3",
+      "input": "3",
+      "to": "L0"
+    }
+  ],
+  "state_outputs": {
+    "L0": "LOCKED",
+    "L1": "LOCKED",
+    "L2": "LOCKED",
+    "L3": "OPEN"
+  }
+}

@@ -1,0 +1,6 @@
+input,expected
+,1
+up,12
+down,11
+up up up down,12332
+zzz,ERROR

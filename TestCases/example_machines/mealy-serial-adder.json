@@ -1,0 +1,70 @@
+{
+  "format": "mealy-moore-simulator/1",
+  "kind": "mealy",
+  "name": "Mealy serial binary adder (LSB first)",
+  "states": [
+    "C0",
+    "C1"
+  ],
+  "input_alphabet": [
+    "00",
+    "01",
+    "10",
+    "11"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start": "C0",
+  "transitions": [
+    {
+      "from": "C0",
+      "input": "00",
+      "to": "C0",
+      "output": "0"
+    },
+    {
+      "from": "C0",
+      "input": "01",
+      "to": "C0",
+      "output": "1"
+    },
+    {
+      "from": "C0",
+      "input": "10",
+      "to": "C0",
+      "output": "1"
+    },
+    {
+      "from": "C0",
+      "input": "11",
+      "to": "C1",
+      "output": "0"
+    },
+    {
+      "from": "C1",
+      "input": "00",
+      "to": "C0",
+      "output": "1"
+    },
+    {
+      "from": "C1",
+      "input": "01",
+      "to": "C1",
+      "output": "0"
+    },
+    {
+      "from": "C1",
+      "input": "10",
+      "to": "C1",
+      "output": "0"
+    },
+    {
+      "from": "C1",
+      "input": "11",
+      "to": "C1",
+      "output": "1"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+# AI_RUN_GUIDE — machine-oriented guide to this repository
+# Audience: coding agents / LLM assistants / CI scripts. Humans: read HOW_TO_RUN.txt.
+
+## 1. What this is
+Mealy & Moore machine simulator. Python engine + Flask JSON API + static JS front end (Cytoscape.js).
+Course: CSET302, Bennett University. Everything the UI shows is computed by the Python engine.
+
+## 2. Facts you can rely on
+- Language: Python >= 3.10 (tested 3.12). Runtime dependency: ONLY flask==3.1.3. Engine = standard library only.
+- No Node.js / npm / bundler / database. Front end is plain <script> files. Do NOT introduce a build step.
+- Cytoscape.js 3.30.2 is vendored at SourceCode/public/vendor/cytoscape.min.js (MIT). No CDN needed.
+- Working directory for all commands below: repository root (the folder containing README.md).
+- Default server port: 8000 (macOS uses 5000 for AirPlay). Override with env var PORT.
+- The API is stateless; the machine is sent in each request body. No server-side storage.
+
+## 3. Setup (copy-paste)
+  python3 -m venv .venv
+  source .venv/bin/activate                  # Windows: .venv\Scripts\activate
+  pip install -r requirements-dev.txt        # runtime only: pip install -r SourceCode/requirements.txt
+
+## 4. Run
+  python SourceCode/run.py                   # serves UI + API on http://127.0.0.1:8000
+  curl -s http://127.0.0.1:8000/api/health   # -> {"status":"ok","version":"1.0.0"}
+  Entry points: SourceCode/run.py -> SourceCode/api/index.py (object `app`) ; UI: SourceCode/public/index.html
+
+## 5. Test (the source of truth for "does it work")
+  pytest TestCases -q                        # EXPECTED: "195 passed" (run time ~1 s)
+  python tools/make_test_evidence.py         # prints "26 scenario checks, 0 failing; pytest: 195 passed, 0 failed"
+Tests import the engine via TestCases/conftest.py (adds SourceCode/ to sys.path). Run from any directory.
+If you change behaviour, update/add tests in the matching file (see §7) and keep the suite green.
+
+## 6. Repository map
+  SourceCode/automata/models.py       Machine dataclass; JSON <-> Machine; tokenize_input (ε handling)
+  SourceCode/automata/simulate.py     simulate(), run_batch(); policies "strict"|"trap"; trap state symbol ⊥
+  SourceCode/automata/convert.py      mealy_to_moore(m, initial_output), moore_to_mealy(m), conversion_table
+  SourceCode/automata/minimize.py     minimize(m) -> {machine, rounds, removed, groups, before, after, already_minimal}
+  SourceCode/automata/equivalence.py  check_equivalence(a,b) -> {equivalent, counterexample, relation, ...}
+  SourceCode/automata/analysis.py     reachability, completeness, SCC (Tarjan), statistics, compare_machines
+  SourceCode/automata/validate.py     validate(m) -> issues with codes E_*/W_*/I_*  (see §8)
+  SourceCode/automata/logic.py        synthesize(), verify_equations() (Quine-McCluskey + exact cover)
+  SourceCode/automata/fa.py           FA, regex_to_nfa, nfa_to_dfa, minimize_dfa, dfa_equivalent, pipeline
+  SourceCode/automata/generators.py   sequence_detector(pattern, overlapping, kind)
+  SourceCode/automata/examples.py     EXAMPLES (13), DEMO_INPUT, APPLICATIONS (real-world catalogue)
+  SourceCode/automata/render.py       layout(), geometry(), to_svg(), to_dot()
+  SourceCode/automata/jflap.py        to_jff(), from_jff()
+  SourceCode/automata/quiz.py         make_question(), check_answer()   (answers recomputed by the engine)
+  SourceCode/automata/report.py       build_report() -> printable HTML
+  SourceCode/api/index.py             Flask app, all routes under /api/*, input limits
+  SourceCode/public/js/{core,diagram,views_build,views_verify,views_learn,main}.js   front end
+  TestCases/                          pytest suite; test_evidence.{csv,md,json} are generated
+  tools/                              capture_screenshots.py, make_figures.py, make_test_evidence.py, build_report.py, build_slides.py
+  Report/ Presentation/ Screenshots/  generated deliverables
+
+## 7. Test files -> area
+  test_simulation.py (T01-T12)  test_conversion.py (T13-T20)  test_minimization.py (T21-T27)
+  test_equivalence.py (T28-T34) test_analysis_validation.py (T35-T48) test_generators_logic.py (T49-T58)
+  test_fa_toolkit.py (T59-T68)  test_api_io.py (T69-T84)
+
+## 8. Semantics you must not break
+- Mealy: n inputs -> n outputs. Moore: n inputs -> n+1 outputs (start-state output first).
+- Empty input is "ε" ("", "eps", "epsilon" are aliases). Mealy ε -> no output; Moore ε -> one output.
+- Unknown input symbol is ALWAYS an error (both policies), reported with its 1-based position.
+- Missing transition: policy "strict" (default) stops with error type "missing_transition" and keeps the partial trace;
+  policy "trap" goes to implicit absorbing state ⊥ (output ⊥). Never fill transitions in silently.
+- Mealy->Moore states are named "q[o]"; start pair is (q0, initial_output) (default = first output symbol).
+  Moore output = initial_output + Mealy output. Moore->Mealy: λ'(q,a) = λ(δ(q,a)).
+- Equivalence ignores the Moore initial output when comparing with Mealy; for Moore vs Moore it compares it too.
+- Minimisation removes unreachable states first; undefined transitions count as a distinct value (never merged with defined ones).
+- Validation codes: E_NO_STATES E_NO_INPUTS E_EPSILON_SYMBOL E_BAD_START E_UNKNOWN_STATE E_UNKNOWN_SYMBOL E_UNKNOWN_OUTPUT
+  E_MISSING_OUTPUT E_NONDETERMINISTIC | W_NO_OUTPUTS W_INCOMPLETE W_UNREACHABLE W_UNUSED_SYMBOL W_OUTPUT_FOR_UNKNOWN_STATE
+  | I_UNUSED_OUTPUT I_MINIMIZABLE I_OK
+
+## 9. Machine JSON format (Save/Load, API)
+  {"kind":"mealy"|"moore","name":str,"states":[str],"input_alphabet":[str],"output_alphabet":[str],"start":str,
+   "transitions":[{"from":s,"input":a,"to":t,"output":o}],      # "output" only for Mealy
+   "state_outputs":{state:output}}                               # only for Moore
+  The front end may add "layout":{state:[x,y]} when saving; the API ignores it.
+
+## 10. API (all JSON; POST unless noted; errors -> {"error": "..."} with HTTP 400/404/413)
+  GET  /api/health | /api/examples | /api/examples/<id> | /api/applications
+  POST /api/validate {machine} | /api/analyze {machine} | /api/layout {machine} | /api/svg {machine,theme}
+  POST /api/simulate {machine,input,policy} | /api/simulate/compare {machine,input,policy,initial_output}
+  POST /api/convert {machine,initial_output} | /api/minimize {machine} | /api/logic {machine,encoding:"binary"|"gray"}
+  POST /api/equivalence {a,b} | /api/compare {a,b} | /api/batch {machine,csv|cases,policy}
+  POST /api/generate/detector {pattern,overlapping,kind} | /api/import/jff {text} | /api/export {machine,format:json|jff|dot|svg}
+  POST /api/report {machine,inputs} | /api/fa/regex {regex,words} | /api/fa/nfa2dfa {fa} | /api/fa/minimize {fa} | /api/fa/accepts {fa,word}
+  POST /api/quiz/new {type,difficulty,seed} | /api/quiz/check {question,answer}
+  Limits: body <= 1 MB, <= 60 states, <= 30 symbols/alphabet, <= 4000 transitions, <= 2000 input symbols, regex <= 200 chars.
+
+## 11. Front-end routes (hash router)  #/dashboard #/editor #/simulate #/convert #/minimize #/equivalence #/analysis
+  #/logic #/toolkit #/realworld #/quiz #/lab #/theory
+  URL params (also useful for screenshots/automation): ex=<example-id>  input=<string>  step=<n>  compare=1
+  policy=trap  bex=<example-id> (equivalence: machine B)  auto=1  theme=light|dark
+
+## 12. Deployment (Vercel)
+  Import the repo, set "Root Directory" = SourceCode, framework "Other". vercel.json rewrites /api/* to api/index.py
+  (Flask app object `app`). Static site = SourceCode/public. Python version from SourceCode/.python-version (3.12).
+
+## 13. How to add things
+  New engine feature: add module in SourceCode/automata/, expose a route in api/index.py (validate input with _machine()/_need_valid()),
+  add a view in public/js/ (App.route({...})) and tests in TestCases/. Escape all dynamic HTML via the html`` tagged template (core.js).
+  New example machine: add a factory + entry in EXAMPLES and DEMO_INPUT in examples.py; tests iterate over EXAMPLES automatically.
+
+## 14. Do / Don't
+  DO keep the engine dependency-free; DO keep the suite green; DO regenerate evidence (tools/make_test_evidence.py) after behaviour changes.
+  DON'T add secrets/keys; DON'T commit .venv or caches; DON'T use innerHTML with unescaped data; DON'T silently assume a trap state.
+  NOTE: `node` may be broken on some machines — it is not needed. Verify front-end changes in a browser (or tools/capture_screenshots.py).
+
+## 15. Verification checklist for an agent after changes
+  1) pytest TestCases -q  -> all pass   2) python SourceCode/run.py & curl /api/health   3) open http://127.0.0.1:8000/#/simulate
+  4) python tools/make_test_evidence.py -> 0 failing

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mealy &amp; Moore Machine Simulator — CSET302</title>
+<meta name="description" content="Interactive simulator for Mealy and Moore machines: diagram editor, step-by-step simulation, conversion, minimisation, equivalence checking and more. Bennett University, CSET302.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Ccircle cx='9' cy='16' r='5' fill='none' stroke='%236ea8ff' stroke-width='2'/%3E%3Ccircle cx='23' cy='16' r='5' fill='none' stroke='%2334d3b5' stroke-width='2'/%3E%3Cpath d='M14 16h4' stroke='%23e6ecff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="var(--surface-2)"/>
+        <circle cx="12" cy="20" r="6" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+        <circle cx="28" cy="20" r="6" fill="none" stroke="var(--accent-2)" stroke-width="2.4"/>
+        <path d="M18 20h4" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M4 20h2" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div><b>Mealy &amp; Moore</b><span>Machine Simulator</span></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <span class="course">CSET302 · Automata Theory<br>and Computability</span>
+      <span class="uni">Bennett University</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+      <div class="machine-chip" id="machineChip" role="button" tabindex="0" title="Go to the editor"></div>
+      <div class="spacer"></div>
+      <span class="pill" id="validPill" role="button" tabindex="0" title="Open validation / analysis"></span>
+      <div class="tb-group">
+        <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+      </div>
+      <div class="tb-group">
+        <button class="btn ghost" id="newBtn" title="New empty machine">New</button>
+        <button class="btn ghost" id="loadBtn" title="Load machine from JSON / JFLAP file (Ctrl+O)">Load</button>
+        <button class="btn ghost" id="saveBtn" title="Save machine as JSON (Ctrl+S)">Save</button>
+      </div>
+      <select id="exampleSelect" class="select" aria-label="Load an example machine"></select>
+      <button class="icon-btn" id="themeBtn" title="Toggle dark / light" aria-label="Toggle theme">◐</button>
+      <input type="file" id="fileInput" accept=".json,.jff,.xml,application/json" hidden>
+    </header>
+    <main id="view" tabindex="-1" aria-live="polite"></main>
+  </div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script src="vendor/cytoscape.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/diagram.js"></script>
+<script src="js/views_build.js"></script>
+<script src="js/views_verify.js"></script>
+<script src="js/views_learn.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
